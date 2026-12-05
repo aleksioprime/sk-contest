@@ -53,8 +53,8 @@ onMounted(issue)
         ]"
       />
       <span class="flex-1" />
-      <UiButton :loading="loading" @click="issue">Выпустить новые QR</UiButton>
-      <UiButton variant="primary" :disabled="!cards.length" @click="print">Печать</UiButton>
+      <UiButton icon="qr-code" :loading="loading" @click="issue">Выпустить новые QR</UiButton>
+      <UiButton variant="primary" icon="printer" :disabled="!cards.length" @click="print">Печать</UiButton>
     </div>
     <p class="mb-6 rounded-control bg-amber-50 px-4 py-3 text-sm text-amber-900 print:hidden">
       Каждый QR действует 20 минут с момента выпуска и только для одного входа. Печатайте листы непосредственно перед раздачей судьям.
