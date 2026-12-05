@@ -23,7 +23,7 @@ import {
   updateSheet,
 } from '@/api/evaluation'
 import { fetchEvent } from '@/api/events'
-import { errorMessage, SkeletonPage, UiBadge, UiButton, UiCard, UiSelect, UiBreadcrumbs, useUrlQuery } from 'sk-ui'
+import { errorMessage, SkeletonPage, UiBadge, UiButton, UiCard, UiIcon, UiSelect, UiBreadcrumbs, useUrlQuery } from 'sk-ui'
 import JudgesPanel from '@/components/evaluation/JudgesPanel.vue'
 
 const props = defineProps({ id: { type: String, required: true }, sheetId: { type: String, required: true } })
@@ -150,8 +150,9 @@ watch(() => props.sheetId, load, { immediate: true })
         <RouterLink
           v-if="isStaff && sheet.judges.length"
           :to="{ name: 'judge-cards', params: { id, sheetId } }"
-          class="inline-flex h-10 items-center rounded-control border border-line bg-surface px-4 font-medium hover:bg-brand-50"
+          class="inline-flex h-10 items-center gap-2 rounded-control border border-line bg-surface px-4 font-medium hover:bg-brand-50"
         >
+          <UiIcon name="qr-code" />
           Листы судей с QR
         </RouterLink>
         <UiButton v-if="canManage && sheet.status === 'draft'" variant="danger-outline" @click="remove">Удалить</UiButton>
@@ -283,7 +284,7 @@ watch(() => props.sheetId, load, { immediate: true })
             <td class="px-3 py-2 tabular-nums" :class="work.is_scored ? 'text-green-700' : 'text-ink-muted'">{{ work.evaluations_scored }} / {{ work.evaluations_total }}</td>
             <td v-if="canPublic" class="px-3 py-2 tabular-nums">{{ work.anonymous_count }}</td>
             <td class="px-3 py-2 whitespace-nowrap text-right">
-              <UiButton v-if="canPublic" size="sm" variant="ghost" @click="showQr(work)">QR</UiButton>
+              <UiButton v-if="canPublic" size="sm" variant="ghost" icon="qr-code" @click="showQr(work)">QR</UiButton>
               <UiButton v-if="canManage && !work.evaluations_scored && !work.anonymous_count" size="sm" variant="danger-outline" @click="run(() => removeWork(sheet.id, work.id))">Убрать</UiButton>
             </td>
           </tr>

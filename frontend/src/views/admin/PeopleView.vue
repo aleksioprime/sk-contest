@@ -1,7 +1,7 @@
 <script setup>
 /** Администрирование людей: персоны, пользователи и синхронизация с SkolStream. */
 import { computed, onMounted, ref, watch } from 'vue'
-import { errorMessage, SkeletonTable, UiBadge, UiButton, UiCard, UiDialog, UiInput, UiSelect, UiSwitch, UiTable, useUrlQuery } from 'sk-ui'
+import { errorMessage, SkeletonTable, SyncStatusBadge, UiBadge, UiButton, UiCard, UiDialog, UiIcon, UiInput, UiSelect, UiSwitch, UiTable, useUrlQuery } from 'sk-ui'
 import { createUser, fetchPersons, fetchSyncRuns, fetchUsers, setPersonAdmin, startSync, updateUser } from '@/api/people'
 import { useAuthStore } from '@/stores/auth'
 import { useListPage } from '@/utils/useListPage'
@@ -53,11 +53,6 @@ const kind = computed({
   },
 })
 const { search, searchTerm, offset, fitTotal } = useListPage(route, setQuery, PAGE, { filters: [tab, kind] })
-const syncStatus = {
-  running: ['warning', 'идёт'],
-  success: ['success', 'завершена'],
-  failed: ['danger', 'ошибка'],
-}
 
 let lastLoad = 0
 async function load() {
@@ -206,21 +201,21 @@ onMounted(loadSync)
         <h1 class="text-2xl font-bold">Пользователи</h1>
         <p class="mt-1 text-ink-muted">Ученики и сотрудники приходят из SkolStream, внешние участники регистрируются сами.</p>
       </div>
-      <UiButton variant="primary" @click="openUser()">Создать пользователя</UiButton>
+      <UiButton variant="primary" icon="plus" @click="openUser()">Создать пользователя</UiButton>
     </div>
 
     <UiCard>
       <template #title>Синхронизация со SkolStream</template>
       <div class="flex flex-wrap items-center gap-3">
-        <UiButton :loading="syncing" @click="runSync('incremental')">Обновить изменения</UiButton>
-        <UiButton variant="ghost" :disabled="syncing" @click="runSync('full')">Полная выгрузка</UiButton>
-        <span class="text-sm text-ink-muted">Автоматически каждую ночь в 3:00</span>
+        <UiButton icon="refresh" :loading="syncing" @click="runSync('incremental')">Обновить изменения</UiButton>
+        <UiButton variant="ghost" icon="refresh" :disabled="syncing" @click="runSync('full')">Полная выгрузка</UiButton>
+        <span class="inline-flex items-center gap-1.5 text-sm text-ink-muted"><UiIcon name="clock" />Автоматически каждую ночь в 3:00</span>
       </div>
       <p v-if="syncError" role="alert" class="mt-3 text-sm text-red-700">{{ syncError }}</p>
       <ul v-if="syncRuns.length" class="mt-4 grid gap-2 text-sm">
         <li v-for="run in syncRuns.slice(0, 3)" :key="run.id" class="flex flex-wrap items-center gap-2">
-          <UiBadge :tone="syncStatus[run.status]?.[0] ?? 'neutral'">{{ syncStatus[run.status]?.[1] ?? run.status }}</UiBadge>
-          <span>{{ formatDateTime(run.started_at) }}</span>
+          <SyncStatusBadge :status="run.status" />
+          <span class="inline-flex items-center gap-1.5"><UiIcon name="history" />{{ formatDateTime(run.started_at) }}</span>
           <span class="text-ink-muted">{{ run.mode === 'full' ? 'полная' : 'изменения' }}</span>
           <span v-if="run.status === 'success'" class="text-ink-muted">
             · людей {{ run.stats.persons ?? 0 }}, классов {{ run.stats.classes ?? 0 }}, отключено {{ run.stats.deactivated ?? 0 }}
@@ -275,7 +270,7 @@ onMounted(loadSync)
           {{ item.label }}
         </button>
       </div>
-      <UiInput v-model="search" type="search" placeholder="Фамилия или email" aria-label="Поиск" class="min-w-0 basis-full sm:flex-1 sm:max-w-xs" />
+      <UiInput v-model="search" type="search" icon="search" placeholder="Фамилия или email" aria-label="Поиск" class="min-w-0 basis-full sm:flex-1 sm:max-w-xs" />
       <UiSelect v-if="tab === 'persons'" v-model="kind" aria-label="Тип">
         <option v-for="item in kinds" :key="item.value" :value="item.value">{{ item.label }}</option>
       </UiSelect>
@@ -297,8 +292,8 @@ onMounted(loadSync)
           <div class="flex flex-wrap gap-1">
             <UiBadge v-if="person.is_student" tone="brand">ученик</UiBadge>
             <UiBadge v-if="person.is_employee" tone="success">сотрудник</UiBadge>
-            <UiBadge v-if="person.is_external">внешний</UiBadge>
-            <UiBadge v-if="!person.is_active" tone="danger">неактивен</UiBadge>
+            <UiBadge v-if="person.is_external" icon="user-plus">внешний</UiBadge>
+            <UiBadge v-if="!person.is_active" tone="danger" icon="user-minus">неактивен</UiBadge>
           </div>
         </template>
         <template #cell-group="{ row: person }">
@@ -308,6 +303,7 @@ onMounted(loadSync)
         <template #cell-admin="{ row: person }">
           <UiSwitch
             :model-value="person.is_superuser"
+            active-icon="shield"
             :label="`Администратор: ${person.full_name || person.email || 'пользователь'}`"
             :disabled="!!personAdminLocked(person)"
             :loading="updatingPersons.has(person.id)"
@@ -319,8 +315,9 @@ onMounted(loadSync)
       </UiTable>
       <UiTable v-else label="Учётные записи" :columns="userColumns" :rows="page.items">
         <template #cell-email="{ row: user }">
-          <button type="button" class="rounded-control text-start font-medium text-brand-700 wrap-anywhere hover:underline" :aria-label="`Редактировать пользователя: ${user.email}`" @click="openUser(user)">
-            {{ user.email }}
+          <button type="button" class="inline-flex max-w-full items-center gap-1.5 rounded-control text-start font-medium text-brand-700 hover:underline" :aria-label="`Редактировать пользователя: ${user.email}`" @click="openUser(user)">
+            <UiIcon name="pencil" class="size-3.5" />
+            <span class="min-w-0 wrap-anywhere">{{ user.email }}</span>
           </button>
         </template>
         <template #cell-person="{ row: user }">
@@ -333,6 +330,7 @@ onMounted(loadSync)
         <template #cell-admin="{ row: user }">
           <UiSwitch
             :model-value="user.is_superuser"
+            active-icon="shield"
             :label="`Администратор: ${user.email}`"
             :disabled="user.id === auth.user?.id"
             :loading="updatingUsers.has(user.id)"
@@ -341,7 +339,7 @@ onMounted(loadSync)
           />
         </template>
         <template #cell-access="{ row: user }">
-          <UiBadge :tone="user.is_active ? 'success' : 'neutral'">{{ user.is_active ? 'Включён' : 'Отключён' }}</UiBadge>
+          <UiBadge :tone="user.is_active ? 'success' : 'neutral'" :icon="user.is_active ? 'circle-check' : 'user-minus'">{{ user.is_active ? 'Включён' : 'Отключён' }}</UiBadge>
         </template>
       </UiTable>
     </div>

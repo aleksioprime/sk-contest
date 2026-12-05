@@ -12,7 +12,7 @@ import {
   fetchEventApplications,
   fetchForm,
 } from '@/api/applications'
-import { errorMessage, SkeletonTable, UiBadge, UiButton, UiSelect, useUrlQuery } from 'sk-ui'
+import { errorMessage, SkeletonTable, UiBadge, UiButton, UiIcon, UiSelect, useUrlQuery } from 'sk-ui'
 import ApplicationReview from '@/components/events/ApplicationReview.vue'
 import { formatDateTime } from '@/utils/dates'
 import { useListPage } from '@/utils/useListPage'
@@ -173,7 +173,7 @@ onMounted(async () => {
       </UiSelect>
       <div class="ml-auto flex gap-2 text-sm">
         <UiButton variant="primary" @click="creating = !creating">Добавить заявку</UiButton>
-        <a :href="exportUrl(event.id)" class="rounded-control border border-line bg-surface px-3 py-2 hover:bg-brand-50">Выгрузить все</a>
+        <a :href="exportUrl(event.id)" class="inline-flex items-center gap-2 rounded-control border border-line bg-surface px-3 py-2 hover:bg-brand-50"><UiIcon name="download" />Выгрузить все</a>
         <a :href="exportUrl(event.id, true)" class="rounded-control border border-line bg-surface px-3 py-2 hover:bg-brand-50">Только принятые</a>
       </div>
     </div>

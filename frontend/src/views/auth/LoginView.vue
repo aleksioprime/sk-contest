@@ -3,7 +3,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { fetchProviders, loginWithPassword, requestMagicLink, skolstreamLoginUrl } from '@/api/auth'
-import { BrandMark, errorMessage, SchoolFooter, UiButton, UiInput } from 'sk-ui'
+import { BrandMark, errorMessage, SchoolFooter, UiButton, UiIcon, UiInput } from 'sk-ui'
 import SmartCaptcha from '@/components/SmartCaptcha.vue'
 import { useAuthStore } from '@/stores/auth'
 
@@ -108,8 +108,9 @@ async function submitLink() {
           <template v-if="providers.skolstream">
             <a
               :href="skolstreamLoginUrl(next)"
-              class="mt-5 flex h-10 items-center justify-center rounded-control bg-brand-600 font-medium text-white hover:bg-brand-700"
+              class="mt-5 flex h-10 items-center justify-center gap-2 rounded-control bg-brand-600 font-medium text-white hover:bg-brand-700"
             >
+              <UiIcon name="log-in" />
               Войти через SkolStream
             </a>
             <p class="mt-2 text-center text-xs text-ink-muted">Для учеников и сотрудников гимназии</p>
@@ -141,7 +142,7 @@ async function submitLink() {
               @input="fieldError = ''"
             />
             <UiInput v-model="password" label="Пароль" type="password" autocomplete="current-password" />
-            <UiButton type="submit" variant="primary" :loading="sending">Войти</UiButton>
+            <UiButton type="submit" variant="primary" icon="log-in" :loading="sending">Войти</UiButton>
             <p class="text-xs text-ink-muted">Нет пароля? Войдите по ссылке на почту и задайте его в профиле или попросите организаторов.</p>
           </form>
 
@@ -156,7 +157,7 @@ async function submitLink() {
               @input="fieldError = ''"
             />
             <SmartCaptcha v-if="providers.captcha_site_key" ref="captcha" v-model="captchaToken" :sitekey="providers.captcha_site_key" />
-            <UiButton type="submit" variant="primary" :loading="sending">Получить ссылку для входа</UiButton>
+            <UiButton type="submit" variant="primary" icon="mail" :loading="sending">Получить ссылку для входа</UiButton>
           </form>
         </div>
       </div>
